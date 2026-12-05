@@ -2,6 +2,10 @@
 
 This project is a full-stack web application that allows users to compare and visualise historical stock performance, 20-day and 50-day moving averages, and risk metrics such as volatility and drawdowns for up to 3 companies together.
 
+**[Live Demo](https://stocklens-g8j8.onrender.com)**
+
+> Note: The application may take a moment to load due to free-tier hosting.
+
 ![StockLens Dashboard](./images/Stocklens-Dashboard.png)
 
 ## Features
