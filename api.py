@@ -37,8 +37,8 @@ def convert_companies_to_tickers(companies: str):
             status_code=400,
             detail="Please provide a maximum of 3 companies only.",
         )
-    # We loop through names individually rather than using a bulk lookup 
-    # so we can track exactly which names failed and return a helpful error to the user.
+    # Loops through names individually rather than using a bulk lookup 
+    # so that it tracks exactly which names failed and return a helpful error to the user.
     tickers = []
     failed_names = []
     for name in company_names:
@@ -75,14 +75,7 @@ def validate_dates(start: str, end: str):
             detail="The start date must be earlier than the end date.",
         )
 
-    return start, end
-
-# @app.get("/")
-#  def home():
-#     return {
-#         "message": "Welcome to the StockLens API.",
-#         "docs": "/docs",
-#     }  
+    return start, end 
 
 @app.get("/charts")
 def get_stock_charts(companies: str, start: str, end: str):
