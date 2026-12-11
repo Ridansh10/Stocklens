@@ -4,41 +4,21 @@ import plotly.graph_objects as go
 import yfinance as yf
 
 def get_data(tickers, start, end) -> pd.DataFrame:
-    """Return a DataFrame of Close prices with one column per ticker."""
-    if isinstance(tickers, str):
-        tickers = [tickers]
-        # Deduplicate tickers while keeping the original order
-    tickers = list(dict.fromkeys(tickers)) 
-    data = yf.download(tickers, start=start, end=end, progress=False)
+    data = yf.download(
+        tickers,
+        start=start,
+        end=end,
+        progress=False,
+        group_by="column",
+        multi_level_index=True
+    )
     if data.empty:
         return pd.DataFrame()
-    # yfinance returns different column structures depending on whether you request one ticker or multiple. 
-    # We normalize both cases here so the rest of the app always gets a clean, predictable DataFrame.
-    if isinstance(data.columns, pd.MultiIndex):
-        if "Close" in data.columns.get_level_values(0):
-            close = data["Close"]
-        elif "Close" in data.columns.get_level_values(1):
-            close = data.xs("Close", level=1, axis=1)
-        else:
-            close = data.xs("Close", axis=1, level=-1)
-        if isinstance(close, pd.Series):
-            close = close.to_frame()
-    else:
-        if "Close" in data.columns:
-            close = data["Close"]
-        else:
-            close = data
-        if isinstance(close, pd.Series):
-            close = close.to_frame(name=tickers[0])
-    if len(tickers) == 1 and len(close.columns) == 1:
-        close.columns = [tickers[0]]
-    else:
-        if isinstance(close.columns, pd.MultiIndex):
-            close.columns = [column[-1] for column in close.columns]
-        else:
-            close.columns = [str(column) for column in close.columns]
-
-    existing = [ticker for ticker in tickers if ticker in close.columns]
+    close = data["Close"]
+    existing = [
+        ticker for ticker in tickers
+        if ticker in close.columns
+    ]
     return close[existing].dropna(how="all")
 
 def lookup_ticker(company_name):
